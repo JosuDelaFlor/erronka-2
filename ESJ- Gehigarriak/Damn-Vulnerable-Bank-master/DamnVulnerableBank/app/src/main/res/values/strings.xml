@@ -1,0 +1,5 @@
+<resources>
+    <string name="download_pdf">Download PDF</string>
+    <string name="app_name">DamnVulnerableBank</string>
+    <string name="welcome">Welcome to Vulnerable Bank</string>
+</resources>

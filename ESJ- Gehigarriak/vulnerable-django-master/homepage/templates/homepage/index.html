@@ -1,0 +1,36 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+  <!-- Main Content -->
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 col-md-10 mx-auto">
+
+        {% for article in articles %}
+        <div class="post-preview">
+          <a href="{% url 'articles:detail' slug=article.slug %}">
+            <h2 class="post-title">
+              {{ article.title }}
+            </h2>
+            {% if article.thumb %}<img width="304" height="236" class="img-thumbnail" src="{{ article.thumb.url }}" alt="">{% endif %}
+            <p>{{ article.snippet }}</p>
+          </a>
+          <p class="post-meta">Posted by
+            <a href="#">{{ article.author }}</a>
+            on {{ article.date }}</p>
+        </div>
+        <hr>
+        {% endfor %}
+        <!-- Pager -->
+        <nav class="clearfix" aria-label="Pagination">
+          {% if articles.has_previous %}<a href="?page={{ articles.previous_page_number }}">Newer posts</a>{% endif %}
+          {% if articles.has_next %}<a class="float-right" href="?page={{ articles.next_page_number }}">Older posts</a>{% endif %}
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Footer -->
+{% endblock %}

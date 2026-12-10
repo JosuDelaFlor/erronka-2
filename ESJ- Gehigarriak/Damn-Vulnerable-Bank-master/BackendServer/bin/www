@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+const app = require('../app');
+const initialize = require('../lib/initialize');
+
+const host = process.env.HOST || '127.0.0.1';
+const port = Number(process.env.PORT || 3000);
+
+initialize().then(() => {
+    app.listen(port, host, () => console.log('Bank API listening on ' + host + ':' + port))
+        .on('error', error => {
+            console.error('Could not bind the listening socket:', error.code);
+            process.exitCode = 1;
+        });
+}).catch(error => {
+    console.error('Could not initialize the database:', error.name, error.original?.code || error.code || '');
+    process.exitCode = 1;
+});

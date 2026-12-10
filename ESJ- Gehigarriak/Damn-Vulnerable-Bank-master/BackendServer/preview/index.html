@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banco · Vista local</title>
+  <link rel="stylesheet" href="/preview/style.css">
+  <script defer src="/preview/client.js"></script>
+</head>
+<body>
+  <header>
+    <div><p>Entorno local</p><h1>Banco</h1></div>
+    <p id="health" role="status">Comprobando API…</p>
+  </header>
+  <main>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="guest" class="grid" aria-label="Acceso al banco">
+      <form id="login">
+        <h2>Iniciar sesión</h2>
+        <label>Usuario <input name="username" autocomplete="username" required maxlength="100"></label>
+        <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Entrar</button>
+      </form>
+      <form id="register">
+        <h2>Crear cuenta de prueba</h2>
+        <label>Usuario <input name="username" autocomplete="username" required maxlength="100"></label>
+        <label>Contraseña <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+        <button>Registrarse</button>
+      </form>
+    </section>
+    <section id="account" hidden aria-label="Área de cliente">
+      <div class="summary">
+        <div><p>Cuenta <span id="number"></span></p><h2 id="balance"></h2></div>
+        <button id="logout" type="button" class="secondary">Cerrar sesión</button>
+      </div>
+      <div class="grid">
+        <form id="add">
+          <h2>Añadir beneficiario</h2>
+          <label>Número de cuenta <input name="account_number" type="number" min="1" max="2147483647" required></label>
+          <button>Solicitar alta</button>
+        </form>
+        <form id="transfer">
+          <h2>Transferencia</h2>
+          <label>Beneficiario aprobado <select name="to_account" required></select></label>
+          <label>Importe <input name="amount" type="number" min="1" max="2147483647" required></label>
+          <label>Confirma tu contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+          <button>Transferir</button>
+        </form>
+      </div>
+      <section id="admin" class="panel" hidden>
+        <h2>Solicitudes pendientes</h2>
+        <ul id="pending"></ul>
+      </section>
+      <section class="panel">
+        <div class="title-row"><h2>Movimientos</h2><button id="download" type="button" class="secondary">Descargar PDF</button></div>
+        <table>
+          <thead><tr><th>Origen</th><th>Destino</th><th>Importe</th></tr></thead>
+          <tbody id="history"></tbody>
+        </table>
+        <p id="empty" hidden>No hay movimientos.</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
