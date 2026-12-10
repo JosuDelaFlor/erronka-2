@@ -13,6 +13,7 @@ Gailuak izenarekin (FQDN) administratzen dira, ez IP-arekin. Konexio guztiak seg
 | EN-CertServ | SSH | `certserv.talde1.lan` | `192.168.111.20` |
 | EN-MikroTik | WebGUI, SSH, Winbox | `mikrotik.talde1.lan` | `192.168.112.2` |
 | EN-Web | HTTPS (web publikoa) | `www.talde1.lan` | `192.168.50.10` |
+| U1-PaloAlto-OT | WebGUI | `pa-ot.talde1.lan` | `192.168.20.254` |
 
 ## 1. DNS erregistroak
 
@@ -256,3 +257,58 @@ Apache-ren konfigurazioa (`/etc/apache2/sites-available/www-ssl.conf`):
 - Kanpoko ekipoek (klaseko 74 sarea) ez dute gure DNS-a erabiltzen. Horregatik `hosts` fitxategian `192.168.74.1  www.talde1.lan` lerroa jarri behar dute. Horrela DNS publiko bat simulatzen dugu.
 
 ![www.talde1.lan HTTPS giltzarrapoarekin](img/38-web-kandatua.png)
+
+## 9. PA-OT
+
+PA-OT-ren WebGUI-a ere FQDN eta HTTPS bidez administratzen da, PA-IT-ren moduan. Kudeaketa U1-IT interfazetik egiten da (`192.168.20.254`), eta administrazio-ekipotik (`192.168.20.10`) bakarrik.
+
+### 9.1 DNS erregistroa
+
+`talde1.lan` zonan A erregistro bat sortu dugu:
+
+- `pa-ot.talde1.lan` → `192.168.20.254`
+
+![DNS erregistroa](img/39-pa-ot-dns.png)
+
+### 9.2 Web ziurtagiria
+
+Ziurtagiria EN-CertServ-eko Intermediate CA-k sinatu du, beste web ziurtagirien modu berean: `serverAuth` bakarrik, SAN-ean FQDN-a eta kudeaketa-IP-a, eta 398 eguneko iraupena.
+
+```bash
+cd /root/ca/intermediate
+openssl req -new -newkey rsa:2048 -nodes -keyout private/web-pa-ot.key -out csr/web-pa-ot.csr \
+  -subj "/C=ES/O=Ugarteburu Torlojuak/OU=U1/CN=pa-ot.talde1.lan"
+openssl ca -config openssl.cnf -extfile pa-ot.ext -days 398 -notext \
+  -in csr/web-pa-ot.csr -out certs/web-pa-ot.crt
+```
+
+`pa-ot.ext` fitxategiak luzapenak zehazten ditu:
+
+```
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:pa-ot.talde1.lan, IP:192.168.20.254
+```
+
+![SAN egiaztapena](img/40-pa-ot-san.png)
+
+Gakoa zifratu dugu, Palo Alto-k ez duelako pasahitz gabeko gakorik onartzen:
+
+```bash
+openssl rsa -aes256 -in private/web-pa-ot.key -out web-pa-ot.key.enc
+```
+
+### 9.3 Inportazioa eta aplikazioa
+
+- Ziurtagiria eta gako zifratua PA-OT-n inportatu ditugu (`WEB-pa-ot`). Gakoa esportatzea blokeatuta dago.
+- `WEB-pa-ot-profile` SSL/TLS profilak ziurtagiria eta gutxieneko TLS bertsioa (1.2) zehazten ditu.
+- Profila kudeaketa-ezarpenetan aplikatu dugu (Device → Setup → Management).
+
+![Inportazioa](img/41-pa-ot-inportatu.png)
+
+![SSL/TLS profila](img/42-pa-ot-profila.png)
+
+PA-IT-n bezala, ziurtagiri berria gailua berrabiarazi ondoren kargatu zen.
+
+Emaitza: administrazio-ekipotik `https://pa-ot.talde1.lan` abisurik gabe irekitzen da, giltzarrapoarekin.
+
+![PA-OT giltzarrapoa](img/43-pa-ot-kandatua.png)
