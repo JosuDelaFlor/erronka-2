@@ -38,7 +38,7 @@ jobs:
         run: python manage.py test
       - name: Package application
         if: github.event_name != 'pull_request'
-        run: git archive --format=tar.gz --output="$RUNNER_TEMP/vulnerable-django.tar.gz" HEAD -- 'ESJ- Gehigarriak/vulnerable-django-master'
+        run: tar --exclude-vcs -czf "$RUNNER_TEMP/vulnerable-django.tar.gz" .
       - name: Upload Django package
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
