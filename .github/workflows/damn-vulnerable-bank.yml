@@ -44,6 +44,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+          cache-dependency-path: |
+            ESJ- Gehigarriak/Damn-Vulnerable-Bank-master/DamnVulnerableBank/gradle/wrapper/gradle-wrapper.properties
+            ESJ- Gehigarriak/Damn-Vulnerable-Bank-master/DamnVulnerableBank/build.gradle
+            ESJ- Gehigarriak/Damn-Vulnerable-Bank-master/DamnVulnerableBank/app/build.gradle
       - uses: android-actions/setup-android@v3
       - name: Install Android build tools
         run: sdkmanager "cmake;3.22.1" "ndk;27.1.12297006"
